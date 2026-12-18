@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR.Social Control Center — Liquid Glass</title>
+  <style>
+    :root {
+      --bg-a: #eaf1f7;
+      --bg-b: #e8f1ec;
+      --bg-c: #f1edf7;
+      --glass: rgba(255, 255, 255, 0.56);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --ink: #1b2430;
+      --ink-muted: #5f6e80;
+      --accent: #3b7ddd;
+      --accent-soft: rgba(59, 125, 221, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --amber: #d97706;
+      --shadow: 0 20px 50px rgba(31, 45, 61, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Calm floating liquid orbs */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.65;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 460px;
+      height: 460px;
+      background: #bdd9f2;
+      top: -120px;
+      left: -90px;
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      background: #bfe3d5;
+      bottom: -110px;
+      right: -80px;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 340px;
+      height: 340px;
+      background: #ddd3f0;
+      top: 38%;
+      left: 45%;
+      animation-delay: -11s;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+
+      to {
+        transform: translate(28px, -24px) scale(1.07);
+      }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 22px 42px;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      gap: 20px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: fit-content;
+      position: sticky;
+      top: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #4b8be8, #58b3a6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(75, 139, 232, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ALL BUTTONS OVAL (Apple pill style) */
+    button,
+    .pill-btn {
+      font-family: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 9999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 560;
+      cursor: pointer;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 4px 14px rgba(31, 45, 61, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    button:hover,
+    .pill-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 20px rgba(31, 45, 61, 0.09), inset 0 1px 0 #fff;
+    }
+
+    button:active,
+    .pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 11px 16px;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-muted);
+    }
+
+    .nav-btn.active {
+      background: var(--glass-strong);
+      border-color: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      box-shadow: 0 8px 22px rgba(31, 45, 61, 0.07), inset 0 1px 0 #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4b8be8, #3d79d6);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 24px rgba(61, 121, 214, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5695f0, #4682df);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #27b987, #169c70);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-green:hover {
+      background: linear-gradient(135deg, #31c693, #19aa7a);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef6464, #dc4c4c);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-red:hover {
+      background: linear-gradient(135deg, #f37373, #e35656);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 12.5px;
+    }
+
+    .sidebar-foot {
+      margin-top: 6px;
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .topbar {
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar h2 {
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot.green {
+      background: var(--green);
+      box-shadow: 0 0 0 4px var(--green-soft);
+      animation: pulseGreen 2s infinite;
+    }
+
+    .dot.red {
+      background: var(--red);
+      box-shadow: 0 0 0 4px var(--red-soft);
+    }
+
+    @keyframes pulseGreen {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08);
+      }
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi {
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Control Deck */
+    .control-deck {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .deck-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .port-select-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .port-chip {
+      padding: 8px 15px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .port-chip.selected {
+      background: var(--accent-soft);
+      border-color: rgba(59, 125, 221, 0.45);
+      color: #2157a8;
+      box-shadow: 0 4px 14px rgba(59, 125, 221, 0.14);
+    }
+
+    select.pill-select,
+    input.pill-input {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 9999px;
+      padding: 9px 16px;
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(31, 45, 61, 0.05);
+    }
+
+    /* Port Cards Grid */
+    .ports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .port-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .port-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .port-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .port-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .port-badge {
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .state-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .state-tag.run {
+      background: var(--green-soft);
+      color: #067a54;
+    }
+
+    .state-tag.stop {
+      background: var(--red-soft);
+      color: #b91c1c;
+    }
+
+    .port-card.suspended {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 20px 50px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .suspend-alert-btn {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 650;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.28);
+      animation: pulseRed 1.8s infinite;
+    }
+
+    .suspend-alert-btn:hover {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      color: #fff;
+    }
+
+    @keyframes pulseRed {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24);
+      }
+
+      50% {
+        box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.08);
+      }
+    }
+
+    .acct-box {
+      padding: 13px 15px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .acct-name {
+      font-size: 14.5px;
+      font-weight: 650;
+    }
+
+    .acct-links {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-link {
+      font-size: 11.5px;
+      color: #2f66ba;
+      text-decoration: none;
+      background: rgba(59, 125, 221, 0.1);
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .mini-link:hover {
+      background: rgba(59, 125, 221, 0.18);
+    }
+
+    .wallet-box {
+      text-align: right;
+    }
+
+    .wallet-val {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0b7a57;
+      letter-spacing: -0.02em;
+    }
+
+    .wallet-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .meta-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .last-msg {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 2px 2px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Log Terminal View */
+    .log-panel {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .terminal-box {
+      background: rgba(22, 29, 40, 0.86);
+      backdrop-filter: blur(22px);
+      color: #dbe7f3;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 18px;
+      height: 520px;
+      overflow-y: auto;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Settings View */
+    .settings-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-item {
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .analytics-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 180px;
+      padding: 16px 10px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      overflow-x: auto;
+    }
+
+    .bar-col {
+      flex: 1;
+      min-width: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 38px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, #0a84ff, #38bdf8);
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-date {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .data-table th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1020px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="glass sidebar">
+      <div class="brand">
+        <div class="brand-mark">PR</div>
+        <div>
+          <h1 id="brand-title">PR.Social Hub</h1>
+          <p id="brand-subtitle">Multi-Port</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Beranda &amp; Akun</button>
+        <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">Analitik Harian</button>
+        <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">Log Terminal</button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Nonstop &amp; Auto-Start</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div><strong>Background Guard</strong></div>
+        <div id="sb-guard-text">Watchdog aktif nonstop &amp; auto-reconnect jaringan.</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <!-- Topbar -->
+      <header class="glass topbar">
+        <div>
+          <h2 id="page-title">Beranda</h2>
+          <div class="topbar-sub" id="page-sub">Pantau akun PR.Social, saldo dompet realtime, dan kontrol multi-port
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill" id="net-pill">
+            <span class="dot green" id="net-dot"></span>
+            <span id="net-text">Jaringan Online</span>
+          </span>
+          <button class="btn-sm" onclick="refreshBalances()">Refresh Saldo</button>
+        </div>
+      </header>
+
+      <!-- TAB: BERANDA -->
+      <section id="tab-home" class="main">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="glass kpi">
+            <div class="kpi-label">Total Saldo Dompet</div>
+            <div class="kpi-val" id="kpi-balance">$0.0000</div>
+            <div class="kpi-sub">Realtime dari PR.Social Wallet</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Status Port Aktif</div>
+            <div class="kpi-val" id="kpi-active">0 / 7</div>
+            <div class="kpi-sub">Hijau jalan · Merah berhenti</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Tugas Selesai (Sesi)</div>
+            <div class="kpi-val" id="kpi-sukses">0</div>
+            <div class="kpi-sub" id="kpi-today">Hari ini: $0.0000</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Auto-Reconnect &amp; Startup</div>
+            <div class="kpi-val" id="kpi-autostart" style="font-size: 18px; margin-top: 10px;">Aktif</div>
+            <div class="kpi-sub" id="kpi-clock">Sync: --:--:--</div>
+          </div>
+        </div>
+
+        <!-- Multi-Port Control -->
+        <div class="glass control-deck">
+          <div class="deck-row">
+            <div class="port-select-group" id="port-selector">
+              <span style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-right:4px;">Pilih Port:</span>
+              <span id="port-chips-wrap" style="display:inline-flex;flex-wrap:wrap;gap:6px;"></span>
+              <button class="btn-sm" onclick="selectAllPorts(true)">Pilih Semua</button>
+              <button class="btn-sm" onclick="selectAllPorts(false)">Kosongkan</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select class="pill-select" id="bot-script-select" onchange="onPlatformScriptChange()">
+                <option value="bot_prsocial.py">Instagram (Rekomendasi)</option>
+                <option value="bot_tiktok.py">TikTok</option>
+                <option value="bot_x.py">X (Twitter)</option>
+              </select>
+              <button class="btn-sm" id="autoswitch-toggle" onclick="toggleAutoSwitch()">Mode: Instagram Saja (TikTok
+                &amp; X Nonaktif)</button>
+            </div>
+          </div>
+          <div class="deck-row">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn-green" onclick="startSelected()">Jalankan Port Terpilih</button>
+              <button class="btn-red" onclick="stopSelected()">Hentikan Port Terpilih</button>
+              <button class="btn-primary" id="btn-start-all" onclick="startAll()">Jalankan Semua</button>
+              <button onclick="stopAll()">Hentikan Semua</button>
+            </div>
+            <button id="btn-open-all-chrome" onclick="openAllChrome()">Buka Semua Chrome</button>
+          </div>
+        </div>
+
+        <!-- 5 Port Cards -->
+        <div class="ports-grid" id="ports-grid"></div>
+      </section>
+
+      <!-- TAB: ANALITIK HARIAN -->
+      <section id="tab-analytics" class="main hidden">
+        <div class="kpi-grid">
+          <div class="glass kpi">
+            <div class="kpi-label">Pendapatan Hari Ini</div>
+            <div class="kpi-val" id="an-today-earned">$0.0000</div>
+            <div class="kpi-sub" id="an-today-date">Tanggal: -</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Tugas Selesai Hari Ini</div>
+            <div class="kpi-val" id="an-today-tasks">0</div>
+            <div class="kpi-sub">Total tugas terverifikasi hari ini</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Rata-rata / Hari (7 Hari)</div>
+            <div class="kpi-val" id="an-avg-7d">$0.0000</div>
+            <div class="kpi-sub">Berdasarkan histori harian</div>
+          </div>
+          <div class="glass kpi">
+            <div class="kpi-label">Perbandingan vs Kemarin</div>
+            <div class="kpi-val" id="an-vs-yesterday">-</div>
+            <div class="kpi-sub" id="an-yesterday-val">Kemarin: $0.0000</div>
+          </div>
+        </div>
+
+        <div class="glass analytics-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:16px;">Grafik Pendapatan Harian (14 Hari Terakhir)</h3>
+              <div style="font-size:12.5px;color:var(--ink-muted);">Diperbarui otomatis dari PR.Social Wallet &amp;
+                tugas selesai per port</div>
+            </div>
+            <button class="btn-sm" onclick="fetchAnalytics()">Refresh Analitik</button>
+          </div>
+          <div class="bar-chart" id="an-bar-chart">
+            <div style="color:var(--ink-muted);font-size:13px;margin:auto;">Memuat data grafik...</div>
+          </div>
+        </div>
+
+        <div class="glass analytics-card">
+          <h3 style="font-size:16px;">Pendapatan Per Port Hari Ini</h3>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Port</th>
+                  <th>Akun</th>
+                  <th>Saldo Saat Ini</th>
+                  <th>Pendapatan Hari Ini</th>
+                  <th>Tugas Hari Ini</th>
+                  <th>Sukses Bot</th>
+                </tr>
+              </thead>
+              <tbody id="an-port-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass analytics-card">
+          <h3 style="font-size:16px;">Riwayat Pendapatan Harian</h3>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Total Pendapatan</th>
+                  <th>Total Tugas</th>
+                  <th>Akun Aktif</th>
+                </tr>
+              </thead>
+              <tbody id="an-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LOG TERMINAL -->
+      <section id="tab-logs" class="glass log-panel hidden">
+        <div class="deck-row">
+          <div class="port-select-group" id="log-port-tabs"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input class="pill-input" id="log-filter" type="text" placeholder="Filter teks log..."
+              oninput="renderLogLines()" />
+            <button class="btn-sm" id="autoscroll-btn" onclick="toggleAutoScroll()">Auto-Scroll: ON</button>
+            <button class="btn-sm" onclick="fetchLogs()">Refresh</button>
+            <button class="btn-sm btn-red" onclick="clearCurrentLog()">Bersihkan Log</button>
+          </div>
+        </div>
+        <div class="terminal-box" id="terminal-box">Memuat log...</div>
+      </section>
+
+      <!-- TAB: SETTINGS & AUTOSTART -->
+      <section id="tab-settings" class="glass settings-card hidden">
+        <div class="setting-item">
+          <div>
+            <h3 style="font-size:16px;">Auto-Start Saat Laptop Nyala (Nonstop Latar Belakang)</h3>
+            <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">
+              Memasang shortcut background (`pythonw.exe`) di folder Startup Windows agar Dashboard &amp; bot yang aktif
+              otomatis berjalan lagi setelah laptop mati / restart.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="state-tag stop" id="autostart-badge">Belum Terpasang</span>
+            <button class="btn-green" onclick="setAutostart(true)">Pasang Auto-Start</button>
+            <button class="btn-red" onclick="setAutostart(false)">Hapus Auto-Start</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <h3 style="font-size:16px;">Watchdog Auto-Reconnect Jaringan &amp; Proses</h3>
+            <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">
+              Jika koneksi internet terputus atau bot berhenti tak terduga saat status masih aktif, Watchdog otomatis
+              menyambungkan ulang segera setelah jaringan kembali pulih.
+            </p>
+          </div>
+          <span class="state-tag run"><span class="dot green"></span> Aktif Permanen</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let PORTS = [9222, 9223, 9224, 9225, 9226, 9227, 9228, 9229, 9230];
+    let selectedPorts = new Set();
+    let selectedInitDone = false;
+    let instanceName = 'PR.Social';
+    let autoSwitchOn = false;
+    let currentTab = 'home';
+    let currentLogTarget = '9222';
+    let autoScroll = true;
+    let lastSnapshot = null;
+    let lastLogLines = [];
+
+    function portRangeLabel() {
+      if (!PORTS.length) return '-';
+      return PORTS.length === 1 ? String(PORTS[0]) : `${PORTS[0]}–${PORTS[PORTS.length - 1]}`;
+    }
+
+    function syncPortsConfig(sum) {
+      const incoming = Array.isArray(sum.ports) && sum.ports.length ? sum.ports.map(Number) : PORTS;
+      const changed = incoming.length !== PORTS.length || incoming.some((v, i) => v !== PORTS[i]);
+      if (sum.instance_name) instanceName = sum.instance_name;
+      if (changed || !selectedInitDone) {
+        PORTS = incoming;
+        if (!selectedInitDone) {
+          selectedPorts = new Set(PORTS.slice(0, 2));
+          if (!PORTS.includes(Number(currentLogTarget)) && PORTS.length) {
+            currentLogTarget = String(PORTS[0]);
+          }
+          selectedInitDone = true;
+        } else {
+          selectedPorts = new Set(Array.from(selectedPorts).filter(p => PORTS.includes(p)));
+        }
+        const wrap = document.getElementById('port-chips-wrap');
+        if (wrap) {
+          wrap.innerHTML = PORTS.map(p =>
+            `<button class="port-chip ${selectedPorts.has(p) ? 'selected' : ''}" data-port="${p}" onclick="togglePortSelect(${p})">${p}</button>`
+          ).join('');
+        }
+      }
+      const range = portRangeLabel();
+      const brandSub = document.getElementById('brand-subtitle');
+      if (brandSub) brandSub.textContent = `${instanceName} · ${range}`;
+      document.title = `PR.Social Hub · ${instanceName} (${range})`;
+      const btnStartAll = document.getElementById('btn-start-all');
+      if (btnStartAll) btnStartAll.textContent = `Jalankan Semua (${PORTS.length} Port)`;
+      const btnOpenAll = document.getElementById('btn-open-all-chrome');
+      if (btnOpenAll) btnOpenAll.textContent = `Buka ${PORTS.length} Chrome (${range})`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-home').classList.toggle('hidden', tab !== 'home');
+      document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
+      document.getElementById('tab-logs').classList.toggle('hidden', tab !== 'logs');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+      const range = portRangeLabel();
+      const titles = {
+        home: ['Beranda', `Pantau akun PR.Social (${instanceName}), saldo dompet realtime, dan kontrol port ${range}`],
+        analytics: ['Analitik Harian', 'Pantau pendapatan harian, jumlah tugas selesai, dan performa tiap port'],
+        logs: ['Log Terminal', `Pantau aktivitas terminal per port (${range}) atau seluruh sistem secara realtime`],
+        settings: ['Nonstop & Auto-Start', 'Atur auto-start Windows dan pemulihan otomatis setelah laptop mati / jaringan hilang']
+      };
+      document.getElementById('page-title').textContent = titles[tab][0];
+      document.getElementById('page-sub').textContent = titles[tab][1];
+      if (tab === 'logs') fetchLogs();
+      if (tab === 'analytics') fetchAnalytics();
+    }
+
+    function togglePortSelect(port) {
+      if (selectedPorts.has(port)) selectedPorts.delete(port);
+      else selectedPorts.add(port);
+      renderSelectedChips();
+    }
+
+    function selectAllPorts(all) {
+      selectedPorts = all ? new Set(PORTS) : new Set();
+      renderSelectedChips();
+    }
+
+    function renderSelectedChips() {
+      document.querySelectorAll('#port-selector .port-chip').forEach(el => {
+        const p = Number(el.dataset.port);
+        el.classList.toggle('selected', selectedPorts.has(p));
+      });
+    }
+
+    function updateModeLabel() {
+      const script = document.getElementById('bot-script-select').value;
+      const btn = document.getElementById('autoswitch-toggle');
+      if (!btn) return;
+      if (autoSwitchOn) {
+        btn.textContent = 'Mode: Semua Platform (Auto-Switch ON)';
+      } else {
+        const name = script === 'bot_tiktok.py' ? 'TikTok Saja' : (script === 'bot_x.py' ? 'X Saja' : 'Instagram Saja (TikTok & X Nonaktif)');
+        btn.textContent = `Mode: ${name}`;
+      }
+    }
+
+    function onPlatformScriptChange() {
+      updateModeLabel();
+    }
+
+    function toggleAutoSwitch() {
+      autoSwitchOn = !autoSwitchOn;
+      updateModeLabel();
+    }
+
+    function toggleAutoScroll() {
+      autoScroll = !autoScroll;
+      document.getElementById('autoscroll-btn').textContent = `Auto-Scroll: ${autoScroll ? 'ON' : 'OFF'}`;
+    }
+
+    function fmtMoney(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '$-.--';
+      return '$' + Number(v).toFixed(4);
+    }
+
+    async function postJson(url, body) {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      return r.json();
+    }
+
+    async function startSelected() {
+      const list = Array.from(selectedPorts);
+      if (!list.length) return alert('Pilih minimal 1 port terlebih dahulu.');
+      const bot_script = document.getElementById('bot-script-select').value;
+      await postJson('/api/ports/start', { ports: list, bot_script, auto_switch: autoSwitchOn });
+      fetchStatus();
+    }
+
+    async function stopSelected() {
+      const list = Array.from(selectedPorts);
+      if (!list.length) return alert('Pilih minimal 1 port terlebih dahulu.');
+      await postJson('/api/ports/stop', { ports: list });
+      fetchStatus();
+    }
+
+    async function startAll() {
+      const bot_script = document.getElementById('bot-script-select').value;
+      await postJson('/api/ports/start', { ports: PORTS, bot_script, auto_switch: autoSwitchOn });
+      fetchStatus();
+    }
+
+    async function stopAll() {
+      await postJson('/api/ports/stop', { ports: PORTS });
+      fetchStatus();
+    }
+
+    async function toggleSinglePort(port, isRunning) {
+      if (isRunning) {
+        await postJson('/api/ports/stop', { ports: [port] });
+      } else {
+        const bot_script = document.getElementById('bot-script-select').value;
+        await postJson('/api/ports/start', { ports: [port], bot_script, auto_switch: autoSwitchOn });
+      }
+      fetchStatus();
+    }
+
+    async function openChrome(port) {
+      const res = await postJson('/api/ports/chrome', { port });
+      if (res && res.message) {
+        const sub = document.getElementById('page-sub');
+        if (sub) sub.textContent = res.message;
+      }
+      setTimeout(fetchStatus, 1000);
+    }
+
+    async function openAllChrome() {
+      await postJson('/api/ports/open_all_chrome', {});
+      setTimeout(fetchStatus, 2000);
+    }
+
+    async function openSuspendedIG(port) {
+      const res = await postJson('/api/ports/open_url', { port });
+      if (res && res.message) {
+        const sub = document.getElementById('page-sub');
+        if (sub) sub.textContent = res.message;
+      }
+      setTimeout(fetchStatus, 1200);
+    }
+
+    async function refreshBalances() {
+      await postJson('/api/refresh_balances', {});
+      fetchStatus();
+    }
+
+    async function setAutostart(enable) {
+      const res = await postJson('/api/autostart', { enable });
+      alert(res.message || 'Selesai');
+      fetchStatus();
+    }
+
+    function openPortLog(port) {
+      currentLogTarget = String(port);
+      switchTab('logs');
+      renderLogTabs();
+      fetchLogs();
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function renderSnapshot(snap) {
+      lastSnapshot = snap;
+      const sum = snap.summary || {};
+      syncPortsConfig(sum);
+
+      // Network pill
+      const netDot = document.getElementById('net-dot');
+      const netText = document.getElementById('net-text');
+      netDot.className = 'dot ' + (sum.network_online ? 'green' : 'red');
+      netText.textContent = sum.network_online ? 'Jaringan Online · Reconnect Siap' : 'Offline · Menunggu Jaringan';
+
+      // KPIs
+      document.getElementById('kpi-balance').textContent = fmtMoney(sum.total_balance || 0);
+      document.getElementById('kpi-active').textContent = `${sum.active_ports || 0} / ${sum.total_ports || 5}`;
+      document.getElementById('kpi-sukses').textContent = String(sum.total_sukses || 0);
+      document.getElementById('kpi-clock').textContent = `Sync: ${sum.server_time || '--:--:--'}`;
+
+      let todaySum = 0;
+      let todayTasks = 0;
+      (snap.ports || []).forEach(p => {
+        if (typeof p.today_sum === 'number') todaySum += p.today_sum;
+        if (typeof p.today_tasks === 'number') todayTasks += p.today_tasks;
+      });
+      document.getElementById('kpi-today').textContent = `Hari ini: ${fmtMoney(todaySum)} · ${todayTasks} tugas`;
+
+      const autoBadge = document.getElementById('autostart-badge');
+      const kpiAuto = document.getElementById('kpi-autostart');
+      if (sum.autostart_installed) {
+        autoBadge.className = 'state-tag run';
+        autoBadge.textContent = 'Terpasang (Startup Windows)';
+        kpiAuto.textContent = 'Startup + Guard ON';
+      } else {
+        autoBadge.className = 'state-tag stop';
+        autoBadge.textContent = 'Belum Terpasang';
+        kpiAuto.textContent = 'Background Guard ON';
+      }
+
+      // Port Cards
+      const grid = document.getElementById('ports-grid');
+      grid.innerHTML = (snap.ports || []).map(p => {
+        const running = !!p.running;
+        const dotCls = running ? 'green' : 'red';
+        const stateCls = running ? 'run' : 'stop';
+        const stateLabel = running ? 'Jalan' : 'Berhenti';
+        const uname = p.username ? '@' + escHtml(p.username) : 'Belum terdeteksi';
+        const linkedHtml = (p.linked_accounts || []).map(a =>
+          `<span class="meta-pill">${escHtml(a.platform)}: @${escHtml(a.username)}</span>`
+        ).join('');
+        const chromePill = p.chrome_open
+          ? '<span class="meta-pill" style="color:#067a54;">Chrome Aktif</span>'
+          : '<span class="meta-pill">Chrome Tertutup</span>';
+        const suspendBtn = p.ig_suspended
+          ? `<button class="btn-sm suspend-alert-btn" title="Instagram terkena suspend! Klik untuk langsung membuka Instagram di Chrome port ${p.port}" onclick="openSuspendedIG(${p.port})">
+               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+               IG Suspend · Buka IG
+             </button>`
+          : '';
+
+        return `
+          <div class="glass port-card ${p.ig_suspended ? 'suspended' : ''}">
+            <div class="port-head">
+              <div class="port-title">
+                <span class="port-badge">Port ${p.port}</span>
+                <span style="font-size:13px;color:var(--ink-muted);font-weight:600;">${escHtml(p.label)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                ${suspendBtn}
+                <span class="state-tag ${stateCls}">
+                  <span class="dot ${dotCls}"></span>${stateLabel}
+                </span>
+              </div>
+            </div>
+
+            <div class="acct-box">
+              <div>
+                <div class="acct-name">${uname}</div>
+                <div class="acct-links">
+                  <a class="mini-link" href="https://pr.social/tasks" target="_blank">PR.Social Tugas</a>
+                  <a class="mini-link" href="https://pr.social/wallet" target="_blank">Dompet</a>
+                </div>
+              </div>
+              <div class="wallet-box">
+                <div class="wallet-val">${fmtMoney(p.balance)}</div>
+                <div class="wallet-sub">${p.last_balance_sync ? 'Update ' + escHtml(p.last_balance_sync) : 'Belum sync'}</div>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              ${chromePill}
+              <span class="meta-pill">Mode: ${escHtml(p.current_platform || p.bot_script)}</span>
+              <span class="meta-pill">Sukses: ${p.sukses} · Gagal: ${p.gagal}</span>
+              ${linkedHtml}
+            </div>
+
+            <div class="last-msg" title="${escHtml(p.last_message)}">${escHtml(p.last_message)}</div>
+
+            <div class="card-actions">
+              <button class="btn-sm ${running ? 'btn-red' : 'btn-green'}" onclick="toggleSinglePort(${p.port}, ${running})">
+                ${running ? 'Hentikan' : 'Jalankan'}
+              </button>
+              <button class="btn-sm" onclick="openChrome(${p.port})">Buka Chrome</button>
+              <button class="btn-sm" onclick="openPortLog(${p.port})">Lihat Log</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderLogTabs();
+    }
+
+    function renderLogTabs() {
+      const container = document.getElementById('log-port-tabs');
+      if (!container) return;
+      const portMap = {};
+      if (lastSnapshot && lastSnapshot.ports) {
+        lastSnapshot.ports.forEach(p => { portMap[String(p.port)] = p; });
+      }
+      const items = [
+        ...PORTS.map(p => ({ key: String(p), label: `Port ${p}`, portObj: portMap[String(p)] })),
+        { key: 'all', label: 'Semua Port' },
+        { key: 'system', label: 'Watchdog Sistem' },
+      ];
+      container.innerHTML = items.map(it => {
+        const active = currentLogTarget === it.key ? 'selected' : '';
+        const dot = it.portObj
+          ? `<span class="dot ${it.portObj.running ? 'green' : 'red'}"></span>`
+          : '';
+        return `<button class="port-chip ${active}" onclick="selectLogTarget('${it.key}')">${dot}${it.label}</button>`;
+      }).join('');
+    }
+
+    function selectLogTarget(key) {
+      currentLogTarget = key;
+      renderLogTabs();
+      fetchLogs();
+    }
+
+    function renderLogLines() {
+      const box = document.getElementById('terminal-box');
+      const q = (document.getElementById('log-filter').value || '').trim().toLowerCase();
+      const filtered = q ? lastLogLines.filter(l => l.toLowerCase().includes(q)) : lastLogLines;
+      box.textContent = filtered.length ? filtered.join('\n') : '(Belum ada log untuk pilihan ini)';
+      if (autoScroll) box.scrollTop = box.scrollHeight;
+    }
+
+    async function fetchStatus() {
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        const snap = await r.json();
+        renderSnapshot(snap);
+      } catch (e) { }
+    }
+
+    async function fetchLogs() {
+      try {
+        const r = await fetch(`/api/logs?port=${encodeURIComponent(currentLogTarget)}`, { cache: 'no-store' });
+        const data = await r.json();
+        lastLogLines = data.lines || [];
+        renderLogLines();
+      } catch (e) { }
+    }
+
+    async function clearCurrentLog() {
+      await postJson('/api/logs/clear', { port: currentLogTarget });
+      fetchLogs();
+    }
+
+    async function fetchAnalytics() {
+      try {
+        const r = await fetch('/api/analytics', { cache: 'no-store' });
+        const data = await r.json();
+        renderAnalytics(data);
+      } catch (e) { }
+    }
+
+    function renderAnalytics(data) {
+      if (!data) return;
+      const todayEarned = Number(data.today_earned || 0);
+      const yestEarned = Number(data.yesterday_earned || 0);
+      const avg7d = Number(data.avg_7d || 0);
+
+      document.getElementById('an-today-earned').textContent = fmtMoney(todayEarned);
+      document.getElementById('an-today-date').textContent = `Tanggal: ${data.today_date || '-'}`;
+      document.getElementById('an-today-tasks').textContent = String(data.today_tasks || 0);
+      document.getElementById('an-avg-7d').textContent = fmtMoney(avg7d);
+      document.getElementById('an-yesterday-val').textContent = `Kemarin: ${fmtMoney(yestEarned)}`;
+
+      const vsEl = document.getElementById('an-vs-yesterday');
+      if (yestEarned > 0) {
+        const pct = ((todayEarned - yestEarned) / yestEarned) * 100;
+        const sign = pct >= 0 ? '+' : '';
+        vsEl.textContent = `${sign}${pct.toFixed(1)}%`;
+        vsEl.style.color = pct >= 0 ? 'var(--green)' : 'var(--red)';
+      } else {
+        vsEl.textContent = todayEarned > 0 ? '+100%' : '0.0%';
+        vsEl.style.color = 'var(--ink)';
+      }
+
+      const history = Array.isArray(data.history) ? data.history : [];
+      const chart = document.getElementById('an-bar-chart');
+      if (!history.length) {
+        chart.innerHTML = '<div style="color:var(--ink-muted);font-size:13px;margin:auto;">Belum ada data histori harian.</div>';
+      } else {
+        const maxVal = Math.max(...history.map(h => Number(h.total_earned || 0)), 0.0001);
+        chart.innerHTML = history.map(h => {
+          const val = Number(h.total_earned || 0);
+          const pctH = Math.max(4, Math.round((val / maxVal) * 100));
+          const shortDate = String(h.date || '').slice(5);
+          return `
+            <div class="bar-col" title="${escHtml(h.date)}: ${fmtMoney(val)} (${h.total_tasks} tugas)">
+              <div class="bar-val">$${val.toFixed(3)}</div>
+              <div class="bar-fill" style="height:${pctH}%;"></div>
+              <div class="bar-date">${escHtml(shortDate)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const portTbody = document.getElementById('an-port-tbody');
+      const byPort = Array.isArray(data.today_by_port) ? data.today_by_port : [];
+      portTbody.innerHTML = byPort.map(r => `
+        <tr>
+          <td><strong>${r.port}</strong> <span style="color:var(--ink-muted);font-size:11.5px;">(${escHtml(r.label)})</span></td>
+          <td>@${escHtml(r.username)}</td>
+          <td>${fmtMoney(r.balance)}</td>
+          <td><strong>${fmtMoney(r.earned)}</strong></td>
+          <td>${r.tasks}</td>
+          <td>${r.bot_sukses}</td>
+        </tr>
+      `).join('');
+
+      const histTbody = document.getElementById('an-history-tbody');
+      histTbody.innerHTML = [...history].reverse().map(h => `
+        <tr>
+          <td><strong>${escHtml(h.date)}</strong></td>
+          <td>${fmtMoney(h.total_earned)}</td>
+          <td>${h.total_tasks}</td>
+          <td>${h.active_accounts}</td>
+        </tr>
+      `).join('');
+    }
+
+    fetchStatus();
+    setInterval(fetchStatus, 3000);
+    setInterval(() => { if (currentTab === 'logs') fetchLogs(); }, 2000);
+    setInterval(() => { if (currentTab === 'analytics') fetchAnalytics(); }, 8000);
+  </script>
+</body>
+
+</html>

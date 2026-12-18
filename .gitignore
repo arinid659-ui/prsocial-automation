@@ -1,0 +1,42 @@
+# Python & Virtualenv
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build & Dist
+build/
+dist/
+*.spec
+PRSocial_Share.zip
+
+# Logs & Runtime State
+logs/
+*.log
+dashboard_state.json
+dashboard_state.json.*.tmp
+daily_analytics.json
+*.tmp
+
+# Sensitive Account / Cookie / Session JSONs
+*pr.json
+*pr[0-9].json
+*prsocial*.json
+*ig.json
+*ig port*.json
+cookies*.json
+
+# Debug / Test Screenshots & HTML dumps
+*.png
+dom_analysis.json
+panel_column3.json
+tasks_column2.json
+tiktok_*.json
+links_after_mulai.json
+live_tasks_dom.html
+page_source.html
+panel_detail.html
+tiktok_after_start.html
+tiktok_detail_panel.html
+.freebuff/
